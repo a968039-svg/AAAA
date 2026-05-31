@@ -17,7 +17,7 @@
 
     <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white pt-10 pb-4 px-4 sticky top-0 shadow-md z-50">
         <h1 class="text-xl font-bold text-center"><i class="fa-solid fa-plane-departure mr-2"></i>2026 峴港．會安行</h1>
-        <p class="text-xs text-center text-blue-100 mt-1">💡 記得帶泳衣唷！ 🏊‍♂️</p>
+        <p class="text-xs text-center text-blue-100 mt-1">💡 點擊「底色變藍」的景點或美食，可直接開啟 Google 地圖導航！🗺️</p>
     </div>
 
     <div id="content" class="p-4 max-w-md mx-auto">
@@ -36,42 +36,80 @@
     </div>
 
     <script>
-        // 1. 行程資料庫 [cite: 1, 2]
+        // 輔助函式：將景點名稱轉化為 Google Maps 搜尋超連結
+        function mapLink(placeName, displayText = null) {
+            const text = displayText || placeName;
+            return `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeName)}" target="_blank" class="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-medium inline-flex items-center hover:bg-blue-100 border border-blue-200 text-sm"><i class="fa-solid fa-location-dot mr-1 text-xs"></i>${text}</a>`;
+        }
+
+        // 1. 行程資料庫 (已嵌入地圖連結)
         const itineraryData = [
-            { date: "7/5 (日)", title: "抵達峴港 & 龍橋夜景", items: ["16:30 抵達峴港機場，辦理入境、換匯(韓市場 Soan Ha)，搭車前往飯店 Check-in", "傍晚：漢市場附近逛逛，或到美溪沙灘看最美夕陽", "晚上：越式海鮮大餐。21:00 龍橋噴火秀 或 韓江遊船欣賞夜景"] },
-            { date: "7/6 (一)", title: "巴拿山一日遊", items: ["全天：搭世界最長纜車上山。必看：黃金佛手橋、法式小鎮、花園", "下午：Fantasy Park 遊樂園或體驗高山車(需加購過山車門票 $228)", "晚上：回市區晚餐，體驗越式 SPA 按摩放鬆"] },
-            { date: "7/7 (二)", title: "市區與網美景點巡禮", items: ["早上：山茶半島靈應寺、Sơn Trà Marina 咖啡廳", "下午：粉紅教堂/藍教堂拍攝 (視情況去占婆雕刻博、APEC公園、壁畫村)", "採買：Big C 或 Lotte Mart 採買越南咖啡、果乾伴手禮", "換飯店：移宿至希爾頓花園酒店"] },
-            { date: "7/8 (三)", title: "放鬆美溪沙灘", items: ["早上：美溪沙灘走走、踏浪、玩水", "晚上：享受舒服的越式按摩、去酒吧小酌放鬆"] },
-            { date: "7/9 (四)", title: "移動至古色古香會安", items: ["交通：搭 Grab 前往會安 (車程約 1 小時)", "早上：租腳踏車騎往 An Bang Beach，沿途欣賞翠綠稻田鄉村風情", "下午：奧黛旅拍 (預約 Sweet Hoi An)", "晚上：晚餐享用會安三寶。20:00-21:00 看會安印象秀"] },
-            { date: "7/10 (五)", title: "竹籃船體驗 & 返回峴港", items: ["早上：迦南島體驗刺激竹籃船(安太太的椰子船，需07:30前集合)", "下午：漫步會安古城、喝咖啡。隨後搭 Grab 返回峴港入住飯店"] },
-            { date: "7/11 (六)", title: "珍重再見", items: ["早上：搭車前往機場報到 (已預約 KKday 機場接送)", "10:00 搭飛機返台"] }
+            { date: "7/5 (日)", title: "抵達峴港 & 龍橋夜景", items: [
+                `16:30 抵達${mapLink("峴港國際機場", "峴港機場")}，辦理入境、換匯(前往韓市場旁的 ${mapLink("Tiem Vang Soan Ha", "Soan Ha 銀樓")})，搭車前往飯店 Check-in。`,
+                `傍晚：前往市區 ${mapLink("漢市場 Han Market")} 附近逛逛，或到 ${mapLink("美溪沙灘 My Khe Beach")} 走走，感受「世界最美沙灘」的夕陽。`,
+                `晚上：晚餐享用越式海鮮大餐。隨後前往 ${mapLink("龍橋 Dragon Bridge")} 欣賞 21:00 噴火表演（若適逢週末），或搭乘韓江遊船欣賞市區夜景。`
+            ] },
+            { date: "7/6 (一)", title: "巴拿山一日遊", items: [
+                `全天：搭乘世界最長纜車前往 ${mapLink("巴拿山 Sun World Ba Na Hills")}。必看重點：${mapLink("黃金佛手橋 Golden Bridge")}、法式小鎮、花園。`,
+                `下午：在 ${mapLink("Fantasy Park")} 遊樂園玩耍或體驗高山車（過山車門票須加購 $228）。`,
+                `晚上：回到市區，晚餐後可以去體驗越式 SPA 按摩（例如 ${mapLink("Tree Spa Da Nang")}），放鬆腿部。`
+            ] },
+            { date: "7/7 (二)", title: "市區與網美景點巡禮", items: [
+                `早上：前往山茶半島的 ${mapLink("靈應寺 Chùa Linh Ứng")}、${mapLink("Sơn Trà Marina")} 咖啡廳。`,
+                `下午：回到市區拍攝 ${mapLink("峴港耶穌聖心主教座堂", "粉紅教堂")} / 藍教堂。視情況去 ${mapLink("峴港占婆雕刻博物館")}、${mapLink("APEC公園")}、${mapLink("峴港壁畫村")}。`,
+                `購物：去 ${mapLink("GO! Da Nang", "GO! 賣場 (原 Big C)")} 或 ${mapLink("Lotte Mart Da Nang", "Lotte Mart")} 採買越南咖啡、果乾等伴手禮。`,
+                `移宿：前往 ${mapLink("峴港希爾頓花園酒店")} Check-in。`
+            ] },
+            { date: "7/8 (三)", title: "放鬆美溪沙灘", items: [
+                `早上：到 ${mapLink("美溪沙灘 My Khe Beach")} 走走、曬太陽。`,
+                `晚上：安排按摩、或是去 ${mapLink("Esco Beach Bar")} 酒吧放鬆。`
+            ] },
+            { date: "7/9 (四)", title: "移動至會安古城", items: [
+                `交通：搭 Grab 前往會安（車程約 1 小時）。`,
+                `早上：租台腳踏車騎往 ${mapLink("An Bang Beach", "安邦海灘")}。沿途會經過翠綠的稻田，很有鄉村風情。`,
+                `下午：前往 ${mapLink("Sweet Hoi An")} 進行奧黛旅拍。`,
+                `晚上：晚餐享用會安三寶。20:00-21:00 觀賞 ${mapLink("Hoi An Impression Theme Park", "印象會安秀")}。`
+            ] },
+            { date: "7/10 (五)", title: "竹籃船體驗 & 返回峴港", items: [
+                `早上：先去迦南島 ${mapLink("Cam Thanh Village", "竹籃船體驗 (安太太的椰子船)")}，體驗刺激有趣的簸箕船（07:30 以前集合）。`,
+                `下午：漫步 ${mapLink("會安古城 Hoi An Ancient Town")}、尋訪特色咖啡廳。隨後搭 Grab 返回峴港入住飯店。`
+            ] },
+            { date: "7/11 (六)", title: "珍重再見", items: [
+                `早上：搭車前往 ${mapLink("峴港國際機場")} 報到（已預約 KKday 機場接送）。`,
+                `10:00 搭乘飛機返台。`
+            ] }
         ];
 
-        // 2. 美食口袋名單資料 [cite: 2]
+        // 2. 美食景點口袋名單資料 (已加入地圖搜尋關鍵字)
         const foodData = {
             danang: [
-                { name: "An Thoi Restaurant", tag: "越式料理" }, { name: "Madame Ian", tag: "道地越菜" },
-                { name: "Com nha linh", tag: "家常菜" }, { name: "Pho Hong", tag: "必吃河粉" },
-                { name: "Happy bread MI AA", tag: "越式法棍" }, { name: "Chè Liên", tag: "在地甜點" },
-                { name: "Cửa Ngõ Café", tag: "摩洛哥風網美店" }, { name: "Esco Beach Bar", tag: "酒吧 (二五六 21:30有秀)" },
-                { name: "Tree Spa Da Nang", tag: "越式洗頭/按摩" }
+                { name: "An Thoi Restaurant", query: "An Thoi Restaurant Da Nang", tag: "越式料理" },
+                { name: "Madame Lân", query: "Madame Lan Da Nang", tag: "道地越菜" },
+                { name: "Cơm Nhà Linh", query: "Com nha linh Da Nang", tag: "家常菜" },
+                { name: "Phở Hồng", query: "Pho Hong Da Nang", tag: "必吃河粉" },
+                { name: "Happy Bread MI AA", query: "Happy bread MI AA Da Nang", tag: "越式法棍" },
+                { name: "Chè Liên", query: "Che Lien Da Nang", tag: "在地甜點" },
+                { name: "Cửa Ngõ Café", query: "Cua Ngo Cafe Da Nang", tag: "摩洛哥風咖啡廳" },
+                { name: "Esco Beach Bar", query: "Esco Beach Bar Da Nang", tag: "酒吧 (二五六 21:30有秀)" },
+                { name: "Tree Spa Da Nang", query: "Tree Spa Da Nang", tag: "越式洗頭/按摩" }
             ],
             hoian: [
-                { name: "Morning Glory Original", tag: "會安經典菜" },
-                { name: "Faifo Coffee", tag: "頂樓俯瞰會安古城" },
-                { name: "Cộng Cà Phê", tag: "必喝椰子冰沙咖啡" },
-                { name: "Uncle huan coffee", tag: "拉花咖啡" },
-                { name: "Bánh Mì Phượng / Madam Khanh", tag: "傳奇法棍雙雄" },
-                { name: "Tiệm Chè Xíu", tag: "在地甜品" },
-                { name: "BeBi", tag: "訂做鞋子" },
-                { name: "Sweet Hoi An", tag: "奧黛租借旅拍" }
+                { name: "Morning Glory Original", query: "Morning Glory Original Hoi An", tag: "會安經典菜" },
+                { name: "Faifo Coffee", query: "Faifo Coffee Hoi An", tag: "可俯瞰古城頂樓" },
+                { name: "Cộng Cà Phê", query: "Cong Caphe Hoi An", tag: "椰子冰沙咖啡" },
+                { name: "Uncle Huan Coffee", query: "Uncle huan coffee Hoi An", tag: "拉花咖啡" },
+                { name: "Bánh Mì Phượng", query: "Banh Mi Phuong Hoi An", tag: "傳奇法棍" },
+                { name: "Madam Khanh", query: "Madam Khanh The Banh Mi Queen", tag: "法棍皇后" },
+                { name: "Tiệm Chè Xíu", query: "Tiem Che Xiu Hoi An", tag: "在地甜品" },
+                { name: "BeBi Shoe Maker", query: "BeBi Shoe Maker Hoi An", tag: "訂做鞋子" },
+                { name: "Sweet Hoi An", query: "Sweet Hoi An Odai", tag: "奧黛租借/旅拍" }
             ]
         };
 
-        // 3. 飯店與記帳資料 [cite: 2]
+        // 3. 飯店與記帳資料
         const hotelData = [
-            { date: "7/5 ~ 7/7 (2晚)", name: "Sofiana My Khe Hotel", cost: "$3,139" },
-            { date: "7/7 ~ 7/9 (2晚)", name: "峴港希爾頓花園酒店", cost: "$6,246" },
+            { date: "7/5 ~ 7/7 (2晚)", name: "Sofiana My Khe Hotel & Spa", cost: "$3,139" },
+            { date: "7/7 ~ 7/9 (2晚)", name: "Hilton Garden Inn Da Nang", cost: "$6,246" },
             { date: "7/9 ~ 7/10 (1晚)", name: "Hoianan Boutique Hotel", cost: "$1,785" },
             { date: "7/10 ~ 7/11 (1晚)", name: "BlueSun Danang Beach Hotel", cost: "$2,428" }
         ];
@@ -87,16 +125,19 @@
 
         // 頁面切換邏輯
         function switchTab(tabName) {
-            // 切換按鈕樣式
             document.querySelectorAll('button[id^="tab-"]').forEach(btn => btn.classList.remove('active-tab', 'text-blue-500'));
             document.getElementById(`tab-${tabName}`).classList.add('active-tab');
 
             const contentDiv = document.getElementById('content');
-            contentDiv.innerHTML = ''; // 清空舊內容
+            contentDiv.innerHTML = ''; 
 
             if (tabName === 'itinerary') {
                 itineraryData.forEach(day => {
-                    let itemsHtml = day.items.map(item => `<li class="mb-2 flex items-start text-sm text-gray-600"><i class="fa-solid fa-circle-check text-green-500 mt-1 mr-2 text-xs flex-shrink-0"></i><span>${item}</span></li>`).join('');
+                    let itemsHtml = day.items.map(item => `
+                        <li class="mb-3 flex items-start text-sm text-gray-700 leading-relaxed">
+                            <i class="fa-solid fa-circle-check text-green-500 mt-1.5 mr-2 text-xs flex-shrink-0"></i>
+                            <span>${item}</span>
+                        </li>`).join('');
                     contentDiv.innerHTML += `
                         <div class="bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100">
                             <div class="flex justify-between items-center border-b pb-2 mb-3">
@@ -108,20 +149,28 @@
                 });
             } else if (tabName === 'food') {
                 contentDiv.innerHTML = `
-                    <h2 class="font-bold text-lg mb-3 text-indigo-800"><i class="fa-solid fa-location-dot mr-2"></i>峴港特搜</h2>
+                    <h2 class="font-bold text-lg mb-3 text-indigo-800"><i class="fa-solid fa-map-pin mr-2"></i>峴港美食與景點</h2>
                     <div class="grid grid-cols-1 gap-2 mb-6">
-                        ${foodData.danang.map(f => `<div class="bg-white p-3 rounded-xl flex justify-between shadow-xs border border-gray-50"><span class="font-medium text-sm">${f.name}</span><span class="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-md">${f.tag}</span></div>`).join('')}
+                        ${foodData.danang.map(f => `
+                            <div class="bg-white p-3 rounded-xl flex justify-between items-center shadow-xs border border-gray-100">
+                                ${mapLink(f.query, f.name)}
+                                <span class="text-xs bg-orange-100 text-orange-600 px-2 py-0.5 rounded-md">${f.tag}</span>
+                            </div>`).join('')}
                     </div>
-                    <h2 class="font-bold text-lg mb-3 text-indigo-800"><i class="fa-solid fa-location-dot mr-2"></i>會安特搜</h2>
+                    <h2 class="font-bold text-lg mb-3 text-indigo-800"><i class="fa-solid fa-map-pin mr-2"></i>會安美食與景點</h2>
                     <div class="grid grid-cols-1 gap-2">
-                        ${foodData.hoian.map(f => `<div class="bg-white p-3 rounded-xl flex justify-between shadow-xs border border-gray-50"><span class="font-medium text-sm">${f.name}</span><span class="text-xs bg-teal-100 text-teal-600 px-2 py-0.5 rounded-md">${f.tag}</span></div>`).join('')}
+                        ${foodData.hoian.map(f => `
+                            <div class="bg-white p-3 rounded-xl flex justify-between items-center shadow-xs border border-gray-100">
+                                ${mapLink(f.query, f.name)}
+                                <span class="text-xs bg-teal-100 text-teal-600 px-2 py-0.5 rounded-md">${f.tag}</span>
+                            </div>`).join('')}
                     </div>`;
             } else if (tabName === 'hotel') {
                 let hotelHtml = hotelData.map(h => `
                     <div class="bg-white p-3 rounded-xl mb-2 flex justify-between items-center shadow-xs border border-gray-100">
                         <div>
                             <p class="text-xs text-gray-400">${h.date}</p>
-                            <p class="font-bold text-sm text-gray-700">${h.name}</p>
+                            ${mapLink(h.name)}
                         </div>
                         <span class="text-sm font-semibold text-blue-600">${h.cost}</span>
                     </div>`).join('');
@@ -133,7 +182,7 @@
                     </div>`).join('');
 
                 contentDiv.innerHTML = `
-                    <h2 class="font-bold text-lg mb-3 text-blue-800"><i class="fa-solid fa-bed mr-2"></i>住宿明細</h2>
+                    <h2 class="font-bold text-lg mb-3 text-blue-800"><i class="fa-solid fa-bed mr-2"></i>住宿明細 (點擊開啟地圖)</h2>
                     ${hotelHtml}
                     <h2 class="font-bold text-lg mt-6 mb-3 text-red-800"><i class="fa-solid fa-ticket mr-2"></i>預訂票券交通</h2>
                     ${ticketHtml}`;
